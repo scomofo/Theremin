@@ -6,23 +6,7 @@ import { PitchReadout } from "./pitch-readout";
 import { PlayField, type PlayFieldHandle } from "./play-field";
 import { StartGate } from "./start-gate";
 
-const WAVEFORMS: Waveform[] = ["sine", "triangle", "square", "sawtooth"];
-const STORAGE_WAVE = "etherphone.waveform";
-const STORAGE_REVERB = "etherphone.reverb";
-
-function readStoredWaveform(): Waveform {
-  if (typeof window === "undefined") return "sine";
-  const value = window.localStorage.getItem(STORAGE_WAVE);
-  return WAVEFORMS.includes(value as Waveform) ? (value as Waveform) : "sine";
-}
-
-function readStoredReverb(): number {
-  if (typeof window === "undefined") return 0.36;
-  const raw = window.localStorage.getItem(STORAGE_REVERB);
-  if (raw == null || raw === "") return 0.36;
-  const value = Number(raw);
-  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.36;
-}
+import { readStoredPreferences, STORAGE_WAVE, STORAGE_REVERB } from "@/lib/etherphone/preferences";
 
 export function EtherphoneApp() {
   const engineRef = useRef<EtherphoneEngine | null>(null);
@@ -37,8 +21,9 @@ export function EtherphoneApp() {
   const [reverb, setReverb] = useState(0.36);
 
   useEffect(() => {
-    setWaveform(readStoredWaveform());
-    setReverb(readStoredReverb());
+    const preferences = readStoredPreferences();
+    setWaveform(preferences.waveform);
+    setReverb(preferences.reverb);
   }, []);
 
   useEffect(() => {
